@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BlockID — ملفات لاعبي ماين كرافت</title>
+<meta name="claude:search" content="موقع عربي للبحث عن لاعبي ماين كرافت وعرض ملفاتهم: سجل الأسماء، المعرّف UUID، سجل السكنات، الكابات والشارات، مع قائمة سيرفرات رائجة وعارض سكن ثلاثي الأبعاد متحرك يمكن تدويره. بيانات تجريبية ورؤوس بكسل ملونة. يشبه مواقع ملفات اللاعبين مثل NameMC.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f6f4;--card:#fff;--tx:#152018;--mu:#64706a;--ac:#18a058;--ln:#dfe6e1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1512;--card:#18211c;--tx:#e8f2ec;--mu:#8fa198;--ac:#34d07f;--ln:#26332c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1512;--card:#18211c;--tx:#e8f2ec;--mu:#8fa198;--ac:#34d07f;--ln:#26332c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif}
+.w{max-width:820px;margin:auto;padding:0 16px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.logo{font-weight:700;font-size:1.3rem;cursor:pointer}.logo b{color:var(--ac)}
+header nav a{color:var(--mu);margin-right:14px;cursor:pointer;text-decoration:none}
+.hero{text-align:center;padding:30px 0 20px}.hero h2{margin:0 0 6px;font-size:1.6rem}
+form{display:flex;gap:8px;margin-top:14px}
+input{flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--tx);font:inherit}
+button{border:0;background:var(--ac);color:#fff;border-radius:12px;padding:0 18px;font:inherit;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.pl{text-align:center;cursor:pointer}.pl canvas{width:56px;height:56px;image-rendering:pixelated;border-radius:6px}
+.mu{color:var(--mu);font-size:.85rem}.ltr{direction:ltr;unicode-bidi:isolate}
+.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.top canvas{width:96px;height:96px;image-rendering:pixelated;border-radius:10px}
+table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-top:1px solid var(--ln)}
+.tag{display:inline-block;background:var(--bg);border:1px solid var(--ln);border-radius:20px;padding:3px 10px;margin:3px;font-size:.85rem}
+.skins canvas{width:48px;height:48px;image-rendering:pixelated;border-radius:6px;margin:3px}
+.note{font-size:.8rem;color:var(--mu);text-align:center;padding:20px 0}
+#v3d{display:block;margin:auto;max-width:100%;cursor:grab}
+.ctl{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}.ctl button{padding:6px 12px;background:var(--bg);color:var(--tx);border:1px solid var(--ln)}.ctl button.on{background:var(--ac);color:#fff}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
+</head>
+<body>
+<div class="w">
+<header><span class="logo" onclick="home()">Block<b>ID</b></span><nav><a onclick="home()">اللاعبون</a><a onclick="servers()">السيرفرات</a><a onclick="skins()">السكنات</a><a onclick="shop()">المتجر</a><a onclick="acct()">حسابي</a></nav></header>
+<main id="m"></main>
+<p class="note">بيانات تجريبية للعرض. البحث الحقيقي يحتاج خادماً يتصل بواجهة Mojang.</p>
+</div>
+<script>
+const P={
+ SkyRider:{u:"3f2a9c1e-7b44-4d2a-9e1f-0c5d8a2b6e71",n:[["SkyRider","2023-04-12"],["Sky_Rider09","2020-08-01"],["RiderBoy","الاسم الأصلي"]],b:["مؤسس","مطوّر إضافات"],c:"كاب الذكرى العاشرة",s:5},
+ PixelNour:{u:"a81c4f02-19de-4b77-8c3a-5e6f7a8b9c10",n:[["PixelNour","2022-01-20"],["NourCraft","الاسم الأصلي"]],b:["مصمّمة سكنات"],c:"لا يوجد",s:3},
+ Blocky_Omar:{u:"c4d5e6f7-0a1b-4c2d-8e3f-9a0b1c2d3e4f",n:[["Blocky_Omar","الاسم الأصلي"]],b:[],c:"كاب المهرجان",s:4},
+ RedstoneLina:{u:"5e6f7a8b-9c0d-4e1f-a2b3-c4d5e6f7a8b9",n:[["RedstoneLina","2024-06-03"],["LinaR","الاسم الأصلي"]],b:["داعمة","خبيرة ريدستون"],c:"لا يوجد",s:6}};
+const SV=[["mc.hypixel.net","ميني جيمز"],["play.cubecraft.net","سكاي وورز"],["play.wynncraft.com","لعب أدوار"],["2b2t.org","أناركي"]];
+const m=document.getElementById('m');
+function head(seed,px){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;
+ const r=()=>(h=(h*1103515245+12345)>>>0)/4294967296,hue=r()*360,cols=[`hsl(${hue},45%,35%)`,`hsl(${hue},45%,50%)`,`hsl(${(hue+30)%360},40%,70%)`];
+ for(let i=0;i<64;i++){x.fillStyle=i<16?cols[0]:cols[1+(r()>.6?1:0)];x.fillRect(i%8,i>>3,1,1)}x.fillStyle='#fff';x.fillRect(1,4,2,1);x.fillRect(5,4,2,1);x.fillStyle='#222';x.fillRect(2,4,1,1);x.fillRect(5,4,1,1);
+ return c.outerHTML.replace('<canvas','<canvas data-s="'+seed+'"')}
+function paint(){m.querySelectorAll('canvas[data-s]').forEach(k=>{const t=document.createElement('div');t.innerHTML=head(k.dataset.s);const src=t.firstChild;k.width=k.height=8;k.getContext('2d').drawImage(src,0,0)})}
+function sform(){return `<form onsubmit="go(event)"><input id="q" placeholder="اسم اللاعب أو UUID…"><button>بحث</button></form>`}
+function home(){m.innerHTML=`<section class="hero"><h2>ابحث عن أي لاعب</h2><div class="mu">سجل الأسماء، السكنات، الكابات والشارات في مكان واحد</div>${sform()}</section>
+<div class="card"><h3>لاعبون رائجون</h3><div class="grid">${Object.keys(P).map(n=>`<div class="pl" onclick="prof('${n}')"><canvas data-s="${n}"></canvas><div>${n}</div></div>`).join('')}</div></div>`;paint()}
+function go(e){e.preventDefault();const v=document.getElementById('q').value.trim().toLowerCase();const k=Object.keys(P).find(n=>n.toLowerCase()==v||P[n].u==v||P[n].n.some(a=>a[0].toLowerCase()==v));k?prof(k):(m.querySelector('.hero,.card').insertAdjacentHTML('beforeend','<p class="mu">لم يُعثر على لاعب. جرّب SkyRider</p>'))}
+function prof(n){const p=P[n];m.innerHTML=sform()+`<div style="height:12px"></div>
+<div class="card top"><canvas data-s="${n}"></canvas><div><h2 style="margin:0">${n}</h2><div class="mu ltr">${p.u}</div><div>${p.b.map(b=>`<span class="tag">🏅 ${b}</span>`).join('')||'<span class="mu">بلا شارات</span>'}</div></div></div>
+<div class="card"><h3>السكن ثلاثي الأبعاد</h3><canvas id="v3d"></canvas><div class="ctl"><button class="on" onclick="anim(this,'walk')">مشي</button><button onclick="anim(this,'run')">ركض</button><button onclick="anim(this,'idle')">ثابت</button><button onclick="spin(this)">دوران</button></div></div>
+<div class="card"><h3>سجل الأسماء</h3><table>${p.n.map((a,i)=>`<tr><td>${p.n.length-i}</td><td><b>${a[0]}</b></td><td class="mu">${a[1]}</td></tr>`).join('')}</table></div>
+<div class="card skins"><h3>سجل السكنات (${p.s})</h3>${Array.from({length:p.s},(_,i)=>`<canvas data-s="${n+i}"></canvas>`).join('')}</div>
+<div class="card"><h3>الكاب</h3>${p.c}</div>`;paint();show3d(n);scrollTo(0,0)}
+let V=null;
+function skinURL(seed){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;const r=()=>(h=(h*1103515245+12345)>>>0)/4294967296;const hue=r()*360,f=(a,b,w,hh,col)=>{x.fillStyle=col;x.fillRect(a,b,w,hh)};
+ const skin=`hsl(${25+r()*15},45%,${55+r()*20}%)`,shirt=`hsl(${hue},55%,45%)`,pants=`hsl(${(hue+180)%360},35%,30%)`,hair=`hsl(${r()*40},40%,${15+r()*25}%)`;
+ f(0,0,32,16,skin);f(8,0,8,8,hair);f(0,8,32,2,hair);f(24,8,8,8,hair);f(16,16,24,16,shirt);f(40,16,16,16,shirt);f(32,48,16,16,shirt);f(44,20,4,12,skin);f(36,52,4,12,skin);f(0,16,16,16,pants);f(16,48,16,16,pants);
+ f(9,12,2,1,'#fff');f(13,12,2,1,'#fff');f(10,12,1,1,'#246');f(13,12,1,1,'#246');f(11,14,2,1,'#a55');return c.toDataURL()}
+function show3d(n){const cv=document.getElementById('v3d');if(!window.skinview3d){cv.outerHTML='<p class="mu">تعذّر تحميل العارض.</p>';return}const w=Math.min(300,m.clientWidth-30);if(V)V.dispose();V=new skinview3d.SkinViewer({canvas:cv,width:w,height:340,skin:skinURL(n)});V.autoRotate=true;V.animation=new skinview3d.WalkingAnimation();V.zoom=0.85}
+function anim(b,t){if(!V)return;b.parentNode.querySelectorAll('button').forEach(k=>k!==b&&k.textContent!='دوران'&&k.classList.remove('on'));b.classList.add('on');V.animation=t=='walk'?new skinview3d.WalkingAnimation():t=='run'?new skinview3d.RunningAnimation():new skinview3d.IdleAnimation()}
+function spin(b){if(!V)return;V.autoRotate=!V.autoRotate;b.classList.toggle('on',V.autoRotate)}
+function servers(){m.innerHTML=`<div style="height:12px"></div><div class="card"><h3>سيرفرات رائجة</h3><table>${SV.map(s=>`<tr><td class="ltr"><b>${s[0]}</b></td><td class="mu">${s[1]}</td><td><button style="padding:6px 12px" onclick="navigator.clipboard&&navigator.clipboard.writeText('${s[0]}');this.textContent='تم'">نسخ</button></td></tr>`).join('')}</table></div>`}
+home();
+</script>
+<script>
+// الوضع الحقيقي: يجلب اللاعبين من خادم BlockID، ويرجع للبيانات التجريبية إذا لم يتوفر الخادم
+const goDemo=go;
+document.querySelector('.note').textContent='البيانات من Mojang. سجل الأسماء يبدأ من أول مرة يرى فيها الخادم الاسم.';
+go=async function(e){e.preventDefault();const v=document.getElementById('q').value.trim();if(!v)return;
+ try{const r=await fetch('/api/player/'+encodeURIComponent(v));
+  if(r.status===404){(m.querySelector('.hero')||m).insertAdjacentHTML('beforeend','<p class="mu">لم يُعثر على لاعب بهذا الاسم.</p>');return}
+  if(!r.ok)throw 0;live(await r.json())}catch(_){goDemo(e)}};
+function face(cv,src){const i=new Image();i.onload=()=>{const x=cv.getContext('2d');cv.width=cv.height=8;x.drawImage(i,8,8,8,8,0,0,8,8);x.drawImage(i,40,8,8,8,0,0,8,8)};i.src=src}
+function live(p){const id=p.uuid.replace(/-/g,'');
+ m.innerHTML=sform()+`<div style="height:12px"></div>
+<div class="card top"><canvas id="fc" data-s="${p.name}"></canvas><div><h2 style="margin:0">${p.name}</h2><div class="mu ltr">${p.uuid}</div><span class="tag">${p.slim?'موديل نحيف':'موديل عادي'}</span></div></div>
+<div class="card"><h3>السكن ثلاثي الأبعاد</h3><canvas id="v3d"></canvas><div class="ctl"><button class="on" onclick="anim(this,'walk')">مشي</button><button onclick="anim(this,'run')">ركض</button><button onclick="anim(this,'idle')">ثابت</button><button onclick="spin(this)">دوران</button></div></div>
+<div class="card"><h3>سجل الأسماء</h3><table>${p.history.map((a,i)=>`<tr><td>${p.history.length-i}</td><td><b>${a.name}</b></td><td class="mu">أول ظهور ${a.seen}</td></tr>`).join('')}</table></div>
+<div class="card"><h3>الكاب</h3>${p.hasCape?'يملك كاباً رسمياً (ظاهر على السكن)':'لا يوجد'}</div>`;
+ paint();show3d(p.name);
+ if(p.hasSkin){face(document.getElementById('fc'),'/api/skin/'+id);V&&V.loadSkin('/api/skin/'+id,{model:p.slim?'slim':'default'})}
+ if(p.hasCape&&V)V.loadCape('/api/cape/'+id);
+ scrollTo(0,0)}
+
+// ===== متصفح السيرفرات الحي =====
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function srvRow(a){return `<div class="srv" data-a="${esc(a)}" style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)">
+<img alt="" style="width:40px;height:40px;border-radius:6px;image-rendering:pixelated;background:var(--bg)"><div style="flex:1;min-width:0"><b class="ltr">${esc(a)}</b><div class="mu st">جارٍ الاتصال…</div></div>
+<button style="padding:6px 12px" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.closest('.srv').dataset.a);this.textContent='تم'">نسخ</button></div>`}
+async function fillSrv(el){try{const r=await fetch('/api/server/'+encodeURIComponent(el.dataset.a));const d=await r.json();const st=el.querySelector('.st');
+ if(!d.online){st.innerHTML='<span style="color:#d33">● غير متصل</span>';return}
+ if(d.icon)el.querySelector('img').src=d.icon;
+ st.innerHTML=`<span style="color:var(--ac)">●</span> ${d.players.online.toLocaleString('ar')} / ${d.players.max.toLocaleString('ar')} لاعب · ${d.ping}ms · <span class="ltr">${esc(d.version)}</span>`+(d.motd?`<div style="white-space:pre-line">${esc(d.motd)}</div>`:'')}
+ catch(_){el.querySelector('.st').textContent='تعذّر الاتصال بالخادم'}}
+servers=function(){m.innerHTML=`<div style="height:12px"></div><div class="card"><h3>افحص أي سيرفر</h3><form onsubmit="chk(event)"><input id="sa" class="ltr" placeholder="play.example.com"><button>فحص</button></form><div id="one"></div></div>
+<div class="card"><h3>سيرفرات رائجة</h3>${SV.map(s=>srvRow(s[0])).join('')}</div>`;m.querySelectorAll('.srv').forEach(fillSrv)};
+function chk(e){e.preventDefault();const a=document.getElementById('sa').value.trim().toLowerCase();if(!a)return;const o=document.getElementById('one');o.innerHTML=srvRow(a);fillSrv(o.firstElementChild)}
+
+// ===== الحسابات والأصدقاء =====
+const ERR={bad_username:'اسم المستخدم من 3 إلى 16 حرفاً إنجليزياً أو أرقاماً أو _',short_password:'كلمة المرور 8 أحرف على الأقل',taken:'هذا الاسم مستخدم',wrong:'اسم المستخدم أو كلمة المرور غير صحيحة',too_many:'محاولات كثيرة، انتظر 15 دقيقة',mc_not_found:'لا يوجد حساب ماين كرافت بهذا الاسم',user_not_found:'لا يوجد مستخدم بهذا الاسم'};
+async function api(p,body){const r=await fetch('/api/'+p,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(ERR[d.error]||'حدث خطأ، حاول مرة أخرى'),{code:r.status});return d}
+const msgBox=(id,t,bad=1)=>{const e=document.getElementById(id);if(e){e.textContent=t;e.style.color=bad?'#d33':'var(--ac)'}};
+function mcHead(mc,size=40){return mc?`<canvas data-face="${mc.uuid.replace(/-/g,'')}" style="width:${size}px;height:${size}px;image-rendering:pixelated;border-radius:6px"></canvas>`:`<div style="width:${size}px;height:${size}px;border-radius:6px;background:var(--bg);border:1px solid var(--ln)"></div>`}
+function faces(){m.querySelectorAll('canvas[data-face]').forEach(c=>face(c,'/api/skin/'+c.dataset.face))}
+async function acct(){m.innerHTML='<p class="mu" style="text-align:center;padding:30px">جارٍ التحميل…</p>';
+ try{dash(await api('me'))}catch(e){e.code===401?authForm():m.innerHTML=`<p class="mu" style="text-align:center">${esc(e.message)}</p>`}}
+function authForm(reg){m.innerHTML=`<div style="height:12px"></div><div class="card" style="max-width:380px;margin:auto"><h3>${reg?'حساب جديد':'تسجيل الدخول'}</h3>
+<form onsubmit="auth(event,${reg?1:0})" style="flex-direction:column"><input id="un" class="ltr" placeholder="اسم المستخدم" autocomplete="username"><input id="pw" class="ltr" type="password" placeholder="كلمة المرور" autocomplete="${reg?'new-password':'current-password'}"><button style="padding:12px">${reg?'إنشاء الحساب':'دخول'}</button></form>
+<p id="am" class="mu"></p><a class="mu" style="cursor:pointer;text-decoration:underline" onclick="authForm(${reg?0:1})">${reg?'عندي حساب، سجّل دخولي':'ليس عندك حساب؟ أنشئ واحداً'}</a></div>`}
+async function auth(e,reg){e.preventDefault();try{await api(reg?'register':'login',{username:document.getElementById('un').value.trim(),password:document.getElementById('pw').value});acct()}catch(x){msgBox('am',x.message)}}
+function fRow(u,btns){return `<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)">${mcHead(u.mc)}<div style="flex:1;min-width:0"><b>${esc(u.username)}</b><div class="mu">${u.mc?esc(u.mc.name)+(u.mc.verified?' ✓':''):'لم يربط حساب ماين كرافت'}</div></div>${btns}</div>`}
+const fb=(t,act,u,pri)=>`<button style="padding:6px 10px;${pri?'':'background:var(--bg);color:var(--tx);border:1px solid var(--ln)'}" onclick="fr('${act}','${esc(u)}')">${t}</button>`;
+function dash(me){m.innerHTML=`<div style="height:12px"></div>
+<div class="card top">${mcHead(me.mc,72)}<div style="flex:1"><h2 style="margin:0">${esc(me.username)}</h2><div class="mu">عضو منذ ${esc(me.joined)}</div>${me.bio?`<div>${esc(me.bio)}</div>`:''}</div><button style="padding:8px 14px;background:var(--bg);color:var(--tx);border:1px solid var(--ln)" onclick="api('logout',{}).then(acct)">خروج</button></div>
+<div class="card"><h3>الملف الشخصي</h3><input id="mc" class="ltr" placeholder="اسم حسابك في ماين كرافت" value="${me.mc?esc(me.mc.name):''}"><input id="bio" maxlength="160" placeholder="نبذة قصيرة عنك" value="${esc(me.bio)}"><button style="padding:10px 18px" onclick="saveMe()">حفظ</button> <span id="pm" class="mu"></span>
+${verifyBox(me)}</div>
+<div class="card"><h3>الأصدقاء (${me.friends.length})</h3><form onsubmit="addF(event)"><input id="fn" class="ltr" placeholder="اسم المستخدم في BlockID"><button>إضافة</button></form><p id="fm" class="mu"></p>
+${me.incoming.length?'<div class="mu">طلبات واردة</div>'+me.incoming.map(u=>fRow(u,fb('قبول','accept',u.username,1)+fb('رفض','remove',u.username))).join(''):''}
+${me.outgoing.length?'<div class="mu" style="margin-top:8px">طلبات أرسلتها</div>'+me.outgoing.map(u=>fRow(u,fb('إلغاء','remove',u.username))).join(''):''}
+${me.friends.map(u=>fRow(u,(u.mc?`<button style="padding:6px 10px" onclick="openMc('${esc(u.mc.name)}')">الملف</button>`:'')+fb('حذف','remove',u.username))).join('')||'<p class="mu">لا أصدقاء بعد. أضف أحداً باسمه.</p>'}</div>`;faces()}
+async function saveMe(){try{await api('me',{mc:document.getElementById('mc').value.trim(),bio:document.getElementById('bio').value});acct()}catch(x){msgBox('pm',x.message)}}
+async function addF(e){e.preventDefault();const n=document.getElementById('fn').value.trim();if(!n)return;try{await api('friends/request',{username:n});acct()}catch(x){msgBox('fm',x.message)}}
+async function fr(act,u){try{await api('friends/'+act,{username:u});acct()}catch(x){alertBox(x.message)}}
+function alertBox(t){msgBox('fm',t)}
+async function openMc(n){try{const r=await fetch('/api/player/'+encodeURIComponent(n));if(r.ok)live(await r.json())}catch(_){}}
+
+// ===== متجر الكوزمتكس =====
+Object.assign(ERR,{payments_off:'الدفع غير مفعّل على هذا الخادم بعد',bad_code:'الرمز غير صحيح أو انتهت صلاحيته',login_required:'سجّل دخولك أولاً'});
+function capeURL(pat){const c=document.createElement('canvas');c.width=64;c.height=32;const x=c.getContext('2d');let h=7;for(const ch of pat.type+pat.c1)h=(h*31+ch.charCodeAt(0))>>>0;const r=()=>(h=(h*1103515245+12345)>>>0)/4294967296;
+ const px=(a,b,col)=>{x.fillStyle=col;x.fillRect(a,b,1,1)};
+ if(pat.type==='grad'||pat.type==='flame'){const g=x.createLinearGradient(0,0,0,17);g.addColorStop(0,pat.c1);g.addColorStop(1,pat.c2);x.fillStyle=g;x.fillRect(0,0,64,32);
+  for(let i=0;i<(pat.type==='grad'?40:120);i++){const a=r()*64|0,b=pat.type==='grad'?r()*17|0:10+r()*7|0;px(a,b,pat.c3)}}
+ else if(pat.type==='check'){for(let a=0;a<64;a++)for(let b=0;b<32;b++)px(a,b,((a>>1)+(b>>1))&1?pat.c1:pat.c2);for(let i=0;i<30;i++)px(r()*64|0,r()*32|0,pat.c3)}
+ else if(pat.type==='stripe'){x.fillStyle=pat.c1;x.fillRect(0,0,64,32);x.fillStyle=pat.c2;x.fillRect(0,7,64,2);x.fillStyle=pat.c3;x.fillRect(0,11,64,1);x.fillRect(5,0,1,17);x.fillRect(16,0,1,17)}
+ else if(pat.type==='solid'){x.fillStyle=pat.c1;x.fillRect(0,0,64,32);for(let i=0;i<90;i++)px(r()*64|0,r()*32|0,pat.c2)}
+ else{x.fillStyle=pat.c1;x.fillRect(0,0,64,32);x.strokeStyle=pat.c2;[[1,1],[12,1]].forEach(([a,b])=>{x.strokeRect(a+.5,b+.5,9,15)});px(5,6,pat.c3);px(6,6,pat.c3);px(5,7,pat.c3);px(6,7,pat.c3);px(16,6,pat.c3);px(17,6,pat.c3)}
+ return c.toDataURL()}
+let SHOP=null,prevId=null,prevEly=false;
+async function shop(){m.innerHTML='<p class="mu" style="text-align:center;padding:30px">جارٍ التحميل…</p>';
+ try{SHOP=await api('shop')}catch(e){m.innerHTML=`<p class="mu" style="text-align:center">${esc(e.message)}</p>`;return}
+ let mine=null;if(SHOP.me)try{mine=(await api('me')).mc}catch(_){}
+ const me=SHOP.me;prevId=prevId||(me&&me.equipped)||SHOP.catalog[0].id;prevEly=me?me.elytra:prevEly;
+ m.innerHTML=`<div style="height:12px"></div><div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+ ${me?`<b>كاباتك: ${me.owned.length}</b><span class="mu">المجانية بضغطة، والمميزة بالدفع</span>`:`<span class="mu">سجّل دخولك لتأخذ الكابات المجانية أو تشتري المميزة.</span><button style="padding:8px 14px" onclick="acct()">دخول</button>`}</div>
+ <p id="sm" class="mu" style="text-align:center"></p>
+ <div class="card"><h3>المعاينة</h3><canvas id="v3d"></canvas><div class="ctl"><button class="${prevEly?'':'on'}" onclick="ely(false)">كاب</button><button class="${prevEly?'on':''}" onclick="ely(true)">أجنحة</button></div></div>
+ <div class="grid">${SHOP.catalog.map(it=>{const own=me&&me.owned.includes(it.id),eq=me&&me.equipped===it.id;return `<div class="card" style="text-align:center;margin:0;${it.id===prevId?'outline:2px solid var(--ac)':''}">
+ <img src="${capeURL(it.pat)}" onclick="preview('${it.id}')" style="width:60px;height:96px;object-fit:none;object-position:-4px -4px;image-rendering:pixelated;cursor:pointer;transform:scale(1);clip-path:inset(4px 0 0 0)">
+ <div><b>${esc(it.name)}</b></div><div class="mu">${own?'تملكه':it.price?'⭐ $'+(it.price/100).toFixed(2):'مجاني'}</div>
+ <button style="padding:6px 12px;margin-top:6px;width:100%" onclick="${own?`equip(${eq?'null':`'${it.id}'`})`:`buy('${it.id}')`}">${own?(eq?'نزع':'لبس'):it.price?'شراء':'خذه مجاناً'}</button></div>`}).join('')}</div>`;
+ m.querySelectorAll('.grid img').forEach((im,i)=>{const c=document.createElement('canvas');c.width=10;c.height=16;c.style.cssText='width:60px;height:96px;image-rendering:pixelated;cursor:pointer;border-radius:4px';const o=new Image();o.onload=()=>c.getContext('2d').drawImage(o,1,1,10,16,0,0,10,16);o.src=im.src;c.onclick=im.onclick;im.replaceWith(c)});
+ show3d('preview'+(mine?mine.name:''));if(mine&&V)V.loadSkin('/api/skin/'+mine.uuid.replace(/-/g,''));applyPrev()}
+function applyPrev(){const it=SHOP&&SHOP.catalog.find(c=>c.id===prevId);if(V&&it)V.loadCape(capeURL(it.pat),{backEquipment:prevEly?'elytra':'cape'});if(V&&prevEly)V.autoRotate=true}
+function preview(id){prevId=id;m.querySelectorAll('.grid .card').forEach((c,i)=>c.style.outline=SHOP.catalog[i].id===id?'2px solid var(--ac)':'');applyPrev()}
+async function ely(v){prevEly=v;m.querySelectorAll('.ctl button').forEach((b,i)=>b.classList.toggle('on',(i===1)===v));applyPrev();if(SHOP.me&&SHOP.me.equipped)try{await api('shop/equip',{id:SHOP.me.equipped,elytra:v})}catch(_){}}
+async function buy(id){try{const d=await api('shop/buy',{id});if(d.url){location.href=d.url;return}prevId=id;shop()}catch(e){msgBox('sm',e.message)}}
+async function equip(id){try{await api('shop/equip',{id,elytra:prevEly});shop()}catch(e){msgBox('sm',e.message)}}
+// توثيق حساب ماين كرافت
+function verifyBox(me){if(me.mc&&me.mc.verified)return '<div style="margin-top:8px;color:var(--ac)">✓ حساب ماين كرافت موثّق</div>';
+ setTimeout(()=>api('verify/info').then(d=>{const e=document.getElementById('va');if(e)e.textContent=d.address}).catch(()=>{}),0);
+ return `<div style="margin-top:12px;border-top:1px solid var(--ln);padding-top:10px"><b>وثّق حسابك</b><ol class="mu" style="padding-right:18px;margin:6px 0"><li>افتح ماين كرافت Java وادخل السيرفر <b id="va" class="ltr">…</b></li><li>سيطردك السيرفر ويعطيك رمزاً من 6 أرقام</li><li>اكتب الرمز هنا</li></ol>
+ <form onsubmit="doVerify(event)"><input id="vc" class="ltr" inputmode="numeric" maxlength="6" placeholder="123456"><button>توثيق</button></form><span id="vm" class="mu"></span><div class="mu">بدون توثيق لا يظهر كابك على ملفك.</div></div>`}
+async function doVerify(e){e.preventDefault();try{await api('verify',{code:document.getElementById('vc').value});acct()}catch(x){msgBox('vm',x.message)}}
+// بعد العودة من صفحة الدفع
+(()=>{const q=new URLSearchParams(location.search);if(q.has('paid')||q.has('shop')){history.replaceState(null,'','/');shop().then(()=>q.has('paid')&&msgBox('sm','شكراً! سيظهر الكاب في حسابك خلال ثوانٍ، حدّث الصفحة إن لم يظهر.',0))}})();
+// إظهار الكاب المفعّل على ملفات اللاعبين
+const liveBase=live;live=function(p){liveBase(p);fetch('/api/cosmetic/'+p.uuid.replace(/-/g,'')).then(r=>r.json()).then(d=>{if(d.item&&V){V.loadCape(capeURL(d.item.pat),{backEquipment:d.elytra?'elytra':'cape'});const t=[...m.querySelectorAll('.card h3')].find(h=>h.textContent==='الكاب');if(t)t.parentNode.innerHTML=`<h3>الكاب</h3>${esc(d.item.name)} من متجر BlockID`}}).catch(()=>{})};
+
+// ===== سكنات أصلية من BlockID =====
+const SK=[
+ {n:'فارس الصحراء',skin:'#c68b59',shirt:'#e9dcc0',pants:'#d6c6a4',shoes:'#6b4a2b',belt:'#7a4b22',hair:'#2b1a10',eye:'#3a2a1a',mouth:'#8a4a3a',wrap:'#f4f1ea'},
+ {n:'نينجا الليل',skin:'#d9a77c',shirt:'#1b1b22',pants:'#1b1b22',shoes:'#111',belt:'#c0262d',hair:'#111',eye:'#222',mask:'#1b1b22'},
+ {n:'رائد فضاء',skin:'#f0c8a0',shirt:'#eef1f5',pants:'#eef1f5',shoes:'#8a93a3',belt:'#ff7a1a',hair:'#5a3a22',eye:'#246',mouth:'#a55',helm:'#e3e7ee',visor:'rgba(70,150,255,.75)',extra:f=>{f(21,22,3,3,'#ff7a1a');f(25,22,2,2,'#3a7bd5')}},
+ {n:'روبوت',skin:'#9aa3ad',shirt:'#6c7682',pants:'#58616c',shoes:'#3b4149',belt:'#2ad4e0',eye:'#2ad4e0',eyeW:'#0b3d44',mouth:'#2ad4e0',extra:f=>{f(22,22,4,4,'#2ad4e0');f(23,23,2,2,'#e8fbff');f(8,8,8,1,'#7d868f')}},
+ {n:'مستكشف الغابة',skin:'#e0ac7e',shirt:'#3f7d3a',pants:'#6b4f2f',shoes:'#3a2614',belt:'#2b1a0e',hair:'#7a4a1e',eye:'#2a5a2a',mouth:'#a55',hat:'#8a6a3a'},
+ {n:'ملكة الجليد',skin:'#f3d6c4',shirt:'#9fd3f0',pants:'#9fd3f0',sleeve:'#cfeaf8',shoes:'#e8f6ff',belt:'#fff',hair:'#f5f7ff',hairLen:4,backLen:8,eye:'#3aa0e0',mouth:'#c56',crown:'#e8c34a'},
+ {n:'الحدّاد',skin:'#b97a52',shirt:'#7a2e1e',pants:'#3a3530',shoes:'#1e1a17',hair:'#2a2420',eye:'#222',mouth:'#5a2a1a',beard:'#2a2420',apron:'#4a3b2e',hands:1}];
+function mkSkin(o){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const f=(a,b,w,h,col)=>{if(!col)return;x.fillStyle=col;x.fillRect(a,b,w,h)};
+ f(0,0,32,16,o.skin);f(16,16,24,16,o.shirt);f(40,16,16,16,o.sleeve||o.shirt);f(32,48,16,16,o.sleeve||o.shirt);f(0,16,16,16,o.pants);f(16,48,16,16,o.pants);
+ if(o.hands){f(40,29,16,3,o.skin);f(32,61,16,3,o.skin)}
+ f(0,29,16,3,o.shoes);f(16,61,16,3,o.shoes);f(8,16,4,4,o.shoes);f(24,48,4,4,o.shoes);f(16,27,24,1,o.belt);f(20,22,8,10,o.apron);
+ if(o.hair){f(8,0,8,8,o.hair);f(0,8,32,o.hairLen||2,o.hair);f(24,8,8,o.backLen||6,o.hair)}
+ f(9,12,2,1,o.eyeW||'#fff');f(13,12,2,1,o.eyeW||'#fff');f(10,12,1,1,o.eye);f(13,12,1,1,o.eye);
+ if(o.beard){f(8,14,8,2,o.beard);f(0,14,8,2,o.beard);f(16,14,8,2,o.beard)}f(11,14,2,1,o.mouth);
+ if(o.wrap){f(32,8,32,8,o.wrap);f(40,0,8,8,o.wrap);x.clearRect(41,10,6,6);f(32,9,32,1,'#222')}
+ if(o.mask){f(32,8,32,8,o.mask);f(40,0,8,8,o.mask);x.clearRect(40,11,8,2)}
+ if(o.helm){f(32,8,32,8,o.helm);f(40,0,8,8,o.helm);x.clearRect(41,10,6,5);f(41,10,6,5,o.visor)}
+ if(o.hat){f(32,8,32,3,o.hat);f(40,0,8,8,o.hat);f(32,10,32,1,'#3a2614')}
+ if(o.crown){f(32,8,32,1,o.crown);f(41,7,1,1,o.crown);f(43,7,2,1,o.crown);f(46,7,1,1,o.crown);f(43,8,2,1,'#d33')}
+ o.extra&&o.extra(f);return c.toDataURL('image/png')}
+const SKU=SK.map(mkSkin);let curSkin=0;
+// سكنات رفعها صاحب الموقع
+[['صاحب الشعر الأبيض','data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAFcElEQVR4Xu1av6sdRRjNvxHEwlbEKpBCxaCxEZSAyksgisrDziJd9KGl8LC1VgmkMRaipa2FCYGHqURLq4CV2K+cZc/H2bMzuzP7492b9zxwuLvf9+3snDOz9+7s3gsXJvDVj782OSD3zvvHo4yGNsK7t++2/UgRuSicix9++zMEO5CDSJwoxdMwAEKjs4axXDFCbQZn3gCMcmoWMP6/AWf9EuBIg/xy0diZN4Cic9zaAF5yEejAOPoQQcNYrhgu2AmRY4yGZgKzDIhAB8SQg9HeJxK5OCAHFPIkbBRkI9wvjWk7zOWAXHTEgLy2GYkOU/litEcbtPM8SY5aNwfREUMUFCIOrEW0IKAo8vfPPmn+ufNlj4h53RxERwxR0CESHSLRIRK1iBYEKqod2Yf3ktQZsKUBETREwUjNJKIFgRvw5lPXBuIROzcGUPTXl45bcr/UAK8D25mVGDnEmSMiaYgC+UKMZCmiBYF3GNc8RZOIpQSNISWuFNHhDpEoRBzYIeKpzrsBrFGm8gqtySF1HKHHp2qm8gDiuRyAXDhCXLl8q7n20nFLbF+6+EKPUZjBq1e+aA5ufpckcmj36tvfJ4lcNJTB5W/+bsCDo5Pm5zcOm7uvfdQyCpaCwmlErQEqVsm4ilUyHg1l4AY8uHnY/iRHwVLsuwGfPvp32xmw75eAGoCRJ0NALW68/ktz+N4fLbmNT52eN16507IX62o5tXs8OknT6zo+9+315tnbBz0ihhynPISTNKA9Xts+Oon6EDgFCMlRBbt4EidmvNch7VhXw32th1A1wLcpyBnn6trnNvMhcAoqxsmOOrVm0ImO2Q5b/dPXX07OABqgbfYoRpJ6jhA4BXyR8DrCdmrfqflBxzqOGiCEATTBibjX90gjxVAyBE7B7/CUXPX5KlBreh0SDgxI1IAQ+cznV8MIEjGQZit9IFLxEDgFFeOca4CLHzOBYjHlKZqXAHLN4/u985EqXNnmH9/fnQEu2ukGqAluBHI5A3RQlNUGeANKd5fUGhfjgp25ejUBZHxzA7hgSBELDX/S6zU5QTnW1vvIkz5I3G/zNTMADzaW0H+K9Ccyxdp6F05SvP8qgciHwCmomFsXP26psSl6h3lXmSMXPaTnnS4c1FFPfc4ygOJrDdBR5LaLIFlD8SX1Lp7kdHcDGA+Bu8DzHw7v7BBbuy8QHTv7BApWIrZPfSxGzcMQAGJ5K8sY99eeBacyA2oNwEireAKxJ3YW1ABCX3z01sAAxFLGEMgrI/GkYY4BLp6Mgi3hPz1OPg0i/Ri2Q8y5BCD2p78+iBy2T82ApUh9248Z4PXM0wQXr7fF+kiMeQdrI7A1VFROPOEmcEYgzucA5Fg7m6NqMbECIDbFKDgPONfidwqs6fVloe/zBWTqRSS2d9r58wquCDfRzz9BYFkcwT3EZgboc4EI7hBY3+P0/CzBZuaUYOnLVX1OyDe/eMwVBTNwKqtGgsJn/79ADEDH8f5/qQGLUSNgLQNwy7s3M6BGwFqXAAzADCCjYN8AoWP/H9CHnhpjXe+lZrdNA3Txo0TN3vigokkILGFrAIXTCHnHnyNqVjPA1/scrRLieBdfa4CzNyNyXNOApdDrlG9mavZj9HUWdCIHwoXRgQQwS3KXDxiFa4AvI0gI463qFFmvdJOczEcHtkLpM4G1Dcgej9fk3aty1EQHdo2lBqTodS3FANTsWnfARw90QTnmagfitzRgar0/te//H2AbpYQYN24gXk1Y24Cl8LfFtaR4fvGNGvDw3uSXIOsiMAdYCvO5QAQzcEFKLqs9rqRo/QRdOMm66IABNbEzFzXPBFyQUtvxHKnC0fmpGYD8mAEO1rJdxon/APgUG0hMuJPfAAAAAElFTkSuQmCC'],['البطريق','data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAABt0lEQVR4Xu2YW3KDMAxFgS11td1Td9Huoh90msYqun4IPyKZQWfmfCTIRFcQSFgWmR3dtu20tJcLEw3gKAZGL5ybiELnxPC3G0BqIDTGCxMFO+vtB/AcxOWJjmyllwcD1To92LC25mgHxs8zBxvS1hwxcCD3ulNzsKHIEDZwfG+A5mBDSfePNyZu79AcbCiShX9fSKxr1BxsKOmLwv86HaxBFvzv1Jdg6xuUwHq0G7bDEDwMgqrysPUNSmA92g3bIYV/SlV52PoGJbAe7Ybt8A4DYIFHieB2RUVe0gyC20uu6xq916EILug2B9YpKTK8kRxYp6TI0EYksF5BkaFNSGC9giJDm5DAegVFhjYhgfVHB1/9gyK4oNscWKdkGfqj02gqRA6sU7IM/tStNRcCwe2KlsFAD8MRzr0+WAoyQfj98+ubScEdx3Ecx3Ecx3Ecx3EGwh+KwAMVqsrD1iecHtYwPlk60T1bn3B6WMMU/v8RmgRbn3B6WMN3GAALbKA5FqGPn2mOD8DgtPczwL8Cfg3wi6DfBaa4DdIfnUYH3EFswZ+6tSYC1WrLI0g4oiEYvi6YCFRrFz9FeVg1wKensgAAAABJRU5ErkJggg=='],['الهودي الرمادي','data:image/png;base64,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'],['الإيموجي الضاحك','data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAFe0lEQVR4Xu2abXLTQAyGk7vRf+EG8JNyO7hIexO4gs3o69UrrR07FCbJjJ/BsVYraSXt2tOmnE4bzFtMkAwZT6lEoGcFlayQpU5WO+lE86x1A69lgAsNrAUVBHpWsqxe3EK5pSsmPGvdwKsZiwUTnnnUT8YI9KxoFdOkNeZTLio6GVQwLFz3rHWDrCoLpZc8FWvzNKUg0LMyv3+e57fP8/x+oUvG9ZqKnDb/ou6IpWu/5Vo533Oze8xfBVvF2xpg4WiCXZKAJeELysOh/nZlKB97+PraNBmJXEHXovXtuuzy3YRyKWgR75f528t5/vZy0isWjzF0XuZCGGdlZrreAI39ZjsZa0kzRMb83p1eg5PRD8pVF/uUhesu+E5EIpOM1dhuJrSC8cKsM9JkJLKArNOLjUt0uv6HG6AZeVqUpYpcOJ6vvHA0qaxSID4CGdSTgkQW6OshD9+EuODwl8znk3Z5Pp3Oeo+xBP/64/f8+nKeX3ESLvPry0mvrz9/q+58NvuMU+VTzJ/PKsec+60isXmHYxNirBtwewOqvW4Dtsr3Jm7eAB/53ZDRF28AYy9Dsg7B71I8Da8mLwXL+io77Ke53dgAb37i8Qx/VqMICf7lxy/b8U9n7Px3v2ROd8msFZYZ1vOySGQBXf/nr1UbXd9fknsYiheQiaRI70C907NvTZAGWCN05+MKhh+ExnaIJrX7flu0dS72zqF3Dwx2o4/4dTQtZFjT3ZNw+hoytigUK2zaUECgFdTaQ93itxtEVGylWxYyW/ZYw6so0nZ8NxuAwUdZzj2VMFwBhu6C90lHdlDnYt7uCLSCGxsUGwYfRaPx8YocVbH9CMAtc9tEw/uzgkArRDKejl0faYC5V+qhJ7mpYxjPN08nZpi2FfPkUVf23ZCb3avJbY8qgEeJzaEMDT+qjbUC6Rhkei1O8y3+ASauNLnctk8q8LhJWYGzM5kbkb7FqagwU00Im7DSqpPe4Bd2PHJIGS1CgVu4q1KCcrfrhG2s6pa3j0SD9EuUfaWQgH6Z6vAM26DALeBRGJerb3OTF6wgAVXx/oq8UlBZwwifQD3lXwa0sYshoMAtwoeXWIRXUJm++MDdBHy2gmQEjYap88GoDc81D4cmUeAWak2OKuaHYhK3uYjDaMCnrR9pO3q1qKMBIZNhUHMTUOAWYry2TvS7JuKLuS6O5BoyjziuM5qTxkzdom2cMFqy2iUocAt4CBxNZVpmZTuGn/RoKOLgpaH6UfZRKHtMJ+PlvErNXKKjwC3grV2N1lKC6Hbu5MCQQBdMzGFIfHd5YcrEUIhEtsUexrc0oAbR5kewYGlHisoGcCUi2cE8FM2h2tdJO/rNYQE5YShwCwmHkCHoPWcwL1JvRhsG4Z0R3JDsVatjmoecuznIOSj5mGTzKPDg4ODg4ODg4ODg4ODg4ODgf8NfTYD4PmP3Hz/je42MA4NHx9K1b2VqMXZt5R/miTnC4NFB9v4frE3OqrbyNyvD3OxbQBg8OppyFC40eSt/MnXhwRsQeQpcax8Z/jJYmiJiOv7mMDb0gR4J/ppaE/WhHl1O3OfNvk9AcqoiRybJJ47MvfHMMk29yUcmGxSZBtoUHw9Ng+STrrh33UDz6okqUVFeemuGOkRdZhi6UOHPb2SMBO6NZRZYcppvT5pZKLhZXMHs71038Jz8amXQ0MQ2rxrf8YHmHJcLSODecI76SUlC3IO64Gg0TMlT964b9OTsEMhHXEzsduoh+enBkyP38qgED/oIeL4t2T4SBWkg99PiAg4U+QiP9BLsOQu5i1nIwDXd0pxAjcARvDeREF5m9BhzHdmLeAyYYskHoxIxHukEWEqCZJfFLeWul1cHy/7eo8G1pv2rjf8DFAiBOutB2jMAAAAASUVORK5CYII='],['القبعة الزرقاء','data:image/png;base64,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']].forEach(([n,u])=>{SK.push({n:'⭐ '+n});SKU.push(u)});
+
+function frontView(c,u){const i=new Image();i.onload=()=>{const x=c.getContext('2d');[[8,8,8,8,4,0],[40,8,8,8,4,0],[20,20,8,12,4,8],[44,20,4,12,0,8],[36,52,4,12,12,8],[4,20,4,12,4,20],[20,52,4,12,8,20]].forEach(([a,b,w,h,d,e])=>x.drawImage(i,a,b,w,h,d,e,w,h))};i.src=u}
+function skins(){m.innerHTML=`<div style="height:12px"></div><div class="card"><h3 id="sn"></h3><canvas id="v3d"></canvas><div class="ctl"><button class="on" onclick="anim(this,'walk')">مشي</button><button onclick="anim(this,'run')">ركض</button><button onclick="anim(this,'idle')">ثابت</button><button onclick="spin(this)">دوران</button></div>
+<div style="text-align:center;margin-top:12px"><img id="stex" alt="ملف السكن" style="width:128px;height:128px;image-rendering:pixelated;background:repeating-conic-gradient(var(--ln) 0 25%,transparent 0 50%) 0 0/16px 16px;border-radius:6px"><div style="margin-top:8px"><a id="sdl" download style="display:inline-block;background:var(--ac);color:#fff;padding:8px 18px;border-radius:10px;text-decoration:none">تحميل السكن PNG</a></div><div class="mu" style="margin-top:6px">ارفعه بعد التحميل من حسابك في minecraft.net</div></div></div>
+<div class="grid">${SK.map((s,i)=>`<div class="card pl" style="margin:0" onclick="pickSkin(${i})"><canvas data-k="${i}" width="16" height="32" style="width:48px;height:96px;image-rendering:pixelated"></canvas><div>${s.n}</div></div>`).join('')}</div>`;
+ m.querySelectorAll('canvas[data-k]').forEach(c=>frontView(c,SKU[c.dataset.k]));show3d('skin');pickSkin(curSkin);scrollTo(0,0)}
+function pickSkin(i){curSkin=i;document.getElementById('sn').textContent=SK[i].n;document.getElementById('stex').src=SKU[i];const dl=document.getElementById('sdl');dl.href=SKU[i];dl.download='blockid-'+(i+1)+'.png';if(V)V.loadSkin(SKU[i])}
+</script>
+</body>
+</html>
